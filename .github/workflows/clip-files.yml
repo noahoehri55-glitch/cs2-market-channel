@@ -1,10 +1,10 @@
 name: clip-files
 
-# Bilder und Stimme fuer einen Clip holen. Laeuft, wenn sich clips/<name>/clip.json aendert.
-# Das Ergebnis liegt im Branch "clip-files" (nur der neueste Stand).
+# Holt fuer jeden neuen oder geaenderten Clip die Bilder (im richtigen Zustand), macht daraus grosse Aufkleber und nimmt
+# die Stimme auf. Das Ergebnis liegt im Branch "clip-files" (nur der neueste Stand). Dauert etwa fuenf Minuten je Clip.
 on:
   push:
-    branches: [daily]
+    branches: [main, daily]
     paths: ["clips/**/clip.json"]
   workflow_dispatch:
     inputs:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   files:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,8 +29,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - run: pip install -q requests
-      - name: Fetch
+      - run: pip install -q requests numpy opencv-python-headless ncnn
+      - uses: actions/cache@v5
+        id: modell
+        with:
+          path: modell
+          key: realesrgan-20220424
+      - name: Upscaling model
+        if: steps.modell.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o m.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip
+          mkdir -p modell && unzip -qj m.zip 'models/realesrgan-x4plus.*' -d modell && rm m.zip
+      - name: Pictures and voice
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           CLIP: ${{ inputs.clip }}
@@ -39,13 +49,23 @@ jobs:
           if [ -n "$CLIP" ]; then list="clips/$CLIP"; else list=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'clips/*/clip.json' | xargs -r -n1 dirname); fi
           git fetch -q --depth 1 origin clip-files 2>/dev/null || true
           for c in $list; do
-            # eine Aufnahme, die noch zum Text passt, wird nicht noch einmal bezahlt
-            for f in stimme.mp3 stimme.json; do git show "FETCH_HEAD:${c#clips/}/$f" > "$c/$f" 2>/dev/null || rm -f "$c/$f"; done
-            python market/bilder.py "$c"
+            n="${c#clips/}"
+            # Was noch passt, wird uebernommen: eine Aufnahme kostet Guthaben, die Aufkleber kosten Zeit
+            for f in stimme.mp3 stimme.json; do git show "FETCH_HEAD:$n/$f" > "$c/$f" 2>/dev/null || rm -f "$c/$f"; done
+            python -c "import json,sys; print('\n'.join(s['name'] for s in json.load(open(sys.argv[1]))['skins']))" "$c/clip.json" > /tmp/skins.txt
+            if git show "FETCH_HEAD:$n/sticker/skins.txt" 2>/dev/null | cmp -s - /tmp/skins.txt; then
+              git archive FETCH_HEAD "$n/sticker" | tar x -C clips
+            else
+              python market/bilder.py "$c"
+              python studio/gross.py "$c/bilder" /tmp/gross modell
+              python studio/sticker.py /tmp/gross "$c/sticker"
+              cp /tmp/skins.txt "$c/sticker/skins.txt"
+              rm -rf /tmp/gross "$c/bilder"
+            fi
             python market/stimme.py "$c"
             cp -r "$c" out/
           done
-          ls -R out
+          find out -type f | sort
       - name: Save
         run: |
           cd out

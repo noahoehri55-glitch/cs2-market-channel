@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>loadout</title>
+<style>
+@font-face{font-family:A;src:url(schrift/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:A,sans-serif;-webkit-font-smoothing:antialiased;font-kerning:normal}
+#s{position:absolute;inset:0;overflow:hidden}
+#s>*,.k>*{position:absolute}
+#flut{inset:0;will-change:clip-path}
+#muster,#muster2{left:-200px;top:-300px;width:1480px;height:2600px}
+#licht{inset:0;background:radial-gradient(1000px 900px at 50% 38%,rgba(255,255,255,.34),rgba(255,255,255,0) 70%)}
+.z{white-space:nowrap;line-height:1;font-weight:900}
+.gun{left:0;top:0;transform-origin:50% 50%}
+.gun img,.gun .glanz{position:absolute;left:0;top:0;width:100%;height:100%}
+.glanz{mix-blend-mode:screen}
+.fach{width:150px;height:104px}
+.preisschild{white-space:nowrap;font-weight:900;font-stretch:88%;line-height:1;border-radius:9px;padding:9px 13px 10px}
+</style></head><body><div id="s"></div>
+<script>
+'use strict';
+/* Baut einen Loadout-Clip aus clip.json und den Wortzeiten. renderAt(t) zeichnet das Bild zum Zeitpunkt t, ohne Gedaechtnis. */
+const $=(p,h,c)=>{const e=document.createElement('div');if(c)e.className=c;if(h!=null)e.innerHTML=h;p.append(e);return e};
+const S=document.getElementById('s');
+const kl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,p)=>a+(b-a)*p, teil=(t,a,d)=>kl((t-a)/d);
+const raus=p=>1-Math.pow(1-p,3), raus5=p=>1-Math.pow(1-p,5), rein=p=>p*p*p, sanft=p=>p*p*(3-2*p);
+const ueber=(p,s=1.6)=>{const q=p-1;return q*q*((s+1)*q+s)+1};
+const zittern=(t,a,d,f=26)=>{const p=teil(t,a,d);return p<=0||p>=1?0:Math.exp(-5*p)*Math.sin((t-a)*f)};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)), farbe=(a,b,p)=>{const x=rgb(a),y=rgb(b);return`rgb(${x.map((v,i)=>Math.round(mix(v,y[i],p))).join()})`};
+/* Farbwelten: [Grund, Tinte]. Bei Schwarz und Weiss dreht sich der Anfang um, damit der Farbwechsel sichtbar ist. */
+const FARBEN={red:['#FF4A3D','#2A0303'],blue:['#4FA3FF','#04122B'],purple:['#A77BFF','#160431'],gold:['#FFC72E','#2B1B00'],green:['#5BEA85','#04210F'],pink:['#FF7FC4','#330019'],orange:['#FF8B2E','#2B1000'],black:['#14171B','#F3F5F7'],white:['#F3F5F7','#14171B']};
+let NEUTRAL='#ECEEF1',ANFANG='#14181E';
+const BREIT={'Desert Eagle':770,'Glock-18':750,'USP-S':950,'M4A4':975,'M4A1-S':1020,'AWP':1005,'AK-47':985};
+let D,L,G=[],E={},T={},TOTAL=0,VERSATZ=.10;
+const geld=c=>c>=100?'$'+(c/100).toFixed(2):c+'¢';
+
+function bild(n,art){return D.ordner+'sticker/'+n+art+'.webp'}
+
+function sticker(p,i,schatten=true){
+  const g=$(p,null,'gun'),[w,h]=D.masse[i+1];g.w=w;g.h=h;g.style.width=w+'px';g.style.height=h+'px';
+  if(schatten){g.sch=new Image();g.sch.src=bild(i+1,'_schatten');g.append(g.sch)}
+  for(const a of['_rand','']){const m=new Image();m.src=bild(i+1,a);g.append(m);g['b'+a]=m}
+  g.gl=$(g,null,'glanz');g.gl.style.cssText+=`-webkit-mask:url(${bild(i+1,'')}) 0 0/100% 100%;mask:url(${bild(i+1,'')}) 0 0/100% 100%`;
+  return g}
+/* x,y = Mitte, b = sichtbare Breite der Waffe */
+function setze(g,x,y,b,dreh,hoch=1,deck=1){
+  const m=b/(g.w-180);g.style.opacity=deck;g.style.transform=`translate(${x-g.w/2}px,${y-g.h/2}px) rotate(${dreh}deg) scale(${m})`;
+  if(g.sch){g.sch.style.transform=`rotate(${-dreh}deg) translate(${20*hoch/m**.5}px,${34*hoch/m**.5}px) rotate(${dreh}deg)`;g.sch.style.opacity=.42/Math.max(1,hoch**.6)}}
+function glanz(g,p){g.gl.style.display=p>0&&p<1?'block':'none';if(p>0&&p<1)g.gl.style.background=`linear-gradient(105deg,transparent ${p*150-42}%,rgba(255,255,255,.0) ${p*150-34}%,rgba(255,255,255,.62) ${p*150-20}%,rgba(255,255,255,0) ${p*150-6}%)`}
+
+/* Schriftzug in eine Breite einpassen: erst ueber die Laufweite der Schrift, dann ueber die Groesse */
+function einpassen(e,breite,gr,eng=62,weit=125){
+  e.style.fontSize=gr+'px';let a=eng,b=weit;
+  for(let i=0;i<9;i++){const m=(a+b)/2;e.style.fontStretch=m+'%';e.getBoundingClientRect().width>breite?b=m:a=m}
+  e.style.fontStretch=a+'%';const w=e.getBoundingClientRect().width;if(w>breite)e.style.fontSize=gr*breite/w+'px'}
+
+const norm=w=>w.toLowerCase().replace(/[^a-z0-9]/g,'');
+const wort=(z,w,n=1)=>{for(const x of L[z])if(norm(x[0])===norm(w)&&!--n)return x[1]+VERSATZ;throw Error('Wort fehlt: '+w+' in Zeile '+(z+1))};
+const zeile=z=>[L[z][0][1]+VERSATZ,L[z][L[z].length-1][2]+VERSATZ];
+
+window.start=async d=>{
+  D=d;L=d.stimme.lines;const n=d.skins.length,[hell,dunkel]=FARBEN[d.color],schildtext=d.color==='black'?'#14171B':'#fff';if(d.color==='white'){NEUTRAL='#1B1F24';ANFANG='#F3F5F7'}
+  document.body.style.color=dunkel;
+  G=d.skins.map((s,i)=>{const [voll]=s.name.split(' ('),[w,k]=voll.split(' | ');return{w,k,c:Math.round(s.price*100),z:i+1}});
+  const budget=Math.round(d.budget*100);
+  T.ende=zeile(L.length-1)[1]+.75;TOTAL=T.ende;window.TOTAL=TOTAL;
+  T.six=wort(0,d.cues.guns);T.farbe=wort(0,d.cues.color);T.summe=zeile(n+1)[0];T.rest=wort(n+1,d.cues.left);T.frage=zeile(n+2)[0];
+  let rest=budget;
+  G.forEach((g,i)=>{const [a,b]=zeile(g.z);g.a=i?a-.10:a-.16;g.ende=i<n-1?zeile(g.z+1)[0]-.10:T.summe-.06;g.tn=wort(g.z,d.skins[i].name_word);g.tp=wort(g.z,d.skins[i].price_word);g.vor=rest;rest-=g.c;g.nach=rest});
+
+  // Untergrund
+  S.style.background=NEUTRAL;
+  const muster=(id,f)=>{const m=$(S);m.id=id;const c=document.createElement('canvas');c.width=1480;c.height=2600;m.append(c);m.c=c;m.f=f;return m};
+  E.m1=muster('muster',d.color==='white'?'rgba(255,255,255,.05)':'rgba(20,24,30,.055)');
+  E.flut=$(S);E.flut.id='flut';E.flut.style.background=hell;
+  E.m2=muster('muster2',dunkel);E.m2.style.opacity=.06;E.flut.append(E.m2);
+  E.licht=$(S);E.licht.id='licht';E.blitz=$(S);E.blitz.style.cssText+='inset:0;background:#fff';
+
+  // Titel der ersten Sekunden und der Frage
+  E.titel=$(S,d.headline[0],'z');E.titel2=$(S,d.headline[1],'z');
+  E.frage=$(S,'WHICH COLOR','z');E.frage2=$(S,'NEXT?','z');
+  E.gross=$(S,`<span>$</span>${d.budget}`,'z');
+  // Preis hinter der Waffe
+  G.forEach(g=>{g.p=$(S,g.c>=100?`<span style="font-size:.5em;vertical-align:.62em">$</span>${(g.c/100).toFixed(2)}`:`${g.c}<span style="font-size:.52em;vertical-align:.605em;margin-left:.03em">¢</span>`,'z')});
+  E.summe=$(S,rest>=0&&budget-rest<100?`${budget-rest}<span style="font-size:.52em;vertical-align:.605em;margin-left:.03em">¢</span>`:`<span style="font-size:.5em;vertical-align:.62em">$</span>${((budget-rest)/100).toFixed(2)}`,'z');
+  // Budget: hundert Striche, jeder ist ein Hundertstel
+  E.k=$(S,null,'k');E.k.style.cssText='position:absolute;left:0;top:0;width:1080px;height:400px';
+  E.zahl=$(E.k,'','z');E.zahl.style.cssText+='left:60px;top:196px;font-size:124px;font-stretch:88%;font-variant-numeric:tabular-nums';
+  E.links=$(E.k,'left to spend');E.links.style.cssText+='font-size:44px;font-weight:750;font-stretch:92%;top:252px;left:0;white-space:nowrap';
+  E.st=[];for(let i=0;i<100;i++){const s=$(E.k);s.style.cssText+=`left:${60+i*9.62}px;top:322px;width:6.4px;height:58px;border-radius:3px;background:${dunkel}`;E.st.push(s)}
+  E.quelle=$(E.k,d.note);E.quelle.style.cssText+='left:60px;top:398px;font-size:30px;font-weight:650;font-stretch:90%;opacity:.82;white-space:nowrap';
+  // Faecher unten
+  E.f=G.map((g,i)=>{const f=$(S,null,'fach');f.style.left=60+i*162+'px';f.style.top='1392px';
+    f.um=$(f);f.um.style.cssText=`position:absolute;inset:0;border-radius:16px;background:${dunkel};opacity:.10`;
+    const w=D.masse[i+1],b=124,m=b/(w[0]-180),h=w[1]*m;f.si=$(f);
+    f.si.style.cssText=`position:absolute;width:${w[0]*m}px;height:${h}px;left:${75-w[0]*m/2}px;top:${52-h/2}px;background:${dunkel};opacity:.34;-webkit-mask:url(${bild(i+1,'')}) 0 0/100% 100%;mask:url(${bild(i+1,'')}) 0 0/100% 100%`;
+    f.pr=$(f,geld(g.c));f.pr.style.cssText='position:absolute;left:0;right:0;top:114px;text-align:center;font-size:35px;font-weight:900;font-stretch:88%;line-height:1';return f});
+  // Namen
+  G.forEach(g=>{g.n1=$(S,g.w.toUpperCase());g.n1.style.cssText+='position:absolute;left:62px;top:1160px;font-size:44px;font-weight:800;font-stretch:105%;line-height:1;white-space:nowrap';
+    g.n2w=$(S);g.n2w.style.cssText+='position:absolute;left:0;top:1204px;width:1080px;height:150px;overflow:hidden';g.n2=$(g.n2w,g.k.toUpperCase(),'z');g.n2.style.cssText+='position:absolute;left:58px;top:12px'});
+  // Waffen als Aufkleber
+  E.g=G.map((g,i)=>sticker(S,i));
+  // Schildchen: Preise im Schlussbild und der Witz
+  E.t=G.map(g=>{const t=$(S,geld(g.c),'preisschild');t.style.cssText+=`background:${dunkel};color:${schildtext};font-size:50px`;return t});
+  E.witz=d.joke?$(S,d.joke.text,'preisschild'):null;if(E.witz)E.witz.style.cssText+=`background:#fff;color:${d.color==='black'?'#14171B':dunkel};font-size:62px;padding:16px 24px 18px;border-radius:14px;box-shadow:0 14px 26px rgba(0,0,0,.28)`;
+  E.chips=(d.next||['red','blue','purple','gold']).map(f=>{const c=$(S,f.toUpperCase(),'preisschild');c.f=f;c.style.cssText+=`background:${FARBEN[f][0]};color:${FARBEN[f][1]};font-size:66px;padding:26px 0 28px;width:452px;text-align:center;border-radius:24px;border:9px solid #fff;box-shadow:0 14px 26px rgba(0,0,0,.25)`;return c});
+
+  await Promise.all([...document.images].map(m=>m.decode().catch(()=>{throw Error('Bild fehlt '+m.src)})));
+  await document.fonts.load('900 100px A');await document.fonts.ready;
+  // Muster aus den Umrissen aller Waffen, Ton in Ton
+  for(const m of[E.m1,E.m2]){const x=m.c.getContext('2d');let k=0;for(let r=0;r<13;r++)for(let c=-1;c<5;c++){const i=(k+r*2)%n;k++;const w=D.masse[i+1],b=300,s=b/(w[0]-180);x.save();x.translate(c*370+(r%2?185:0)+100,r*210+100);x.rotate(-.16);x.drawImage(E.g[i]['b_rand'],-w[0]*s/2,-w[1]*s/2,w[0]*s,w[1]*s);x.restore()}
+    x.globalCompositeOperation='source-in';x.fillStyle=m.f;x.fillRect(0,0,1480,2600)}
+  // Groessen einmal messen
+  G.forEach(g=>{einpassen(g.p,g.c<10?700:930,740);const b=g.p.getBoundingClientRect();g.pb=b.width;g.ph=b.height;einpassen(g.n2,g.w==='Desert Eagle'||g.w==='Glock-18'?560:900,146,70,118)});
+  einpassen(E.summe,800,540);E.sb=E.summe.getBoundingClientRect().width;E.sh=E.summe.getBoundingClientRect().height;
+  einpassen(E.titel,940,190,62,125);einpassen(E.titel2,940,190,62,125);einpassen(E.frage,940,200,62,125);einpassen(E.frage2,940,300,62,125);
+  E.gross.style.fontSize='775px';E.gross.style.fontStretch='100%';E.gb=E.gross.getBoundingClientRect().width;E.gh=E.gross.getBoundingClientRect().height;
+  E.zahl.textContent='$'+d.budget.toFixed(2);E.zb=E.zahl.getBoundingClientRect().width;
+  // Toene
+  const EV=[];const ev=(t,k,x={})=>EV.push({t:+t.toFixed(3),k,...x});
+  ev(0,'schlag',{v:1});G.forEach((g,i)=>i<n-1&&ev(T.six+i*.065,'kleben',{v:.7}));ev(T.farbe,'flut');
+  G.forEach((g,i)=>{ev(g.a,'wisch');ev(g.tn,'kleben',{v:.55});ev(g.tp,'schlag',{v:.9,p:i});ev(g.tp+.02,'zaehlen',{d:.42,n:g.c});ev(g.ende+.12,'fach',{v:.8})});
+  if(d.joke)ev(wort(d.joke.line,d.joke.word),'witz');ev(T.summe,'wisch');G.forEach((g,i)=>ev(T.summe+.05+i*.05,'kleben',{v:.6}));ev(T.summe+.06,'schlag',{v:1});ev(T.rest,'muenze');
+  ev(T.frage-.05,'flut');E.chips.forEach((c,i)=>ev(T.frage+.10+i*.09,'kleben',{v:.6}));
+  window.EVENTS=EV;window.ZEITEN={...T,waffen:G.map(g=>({a:g.a,tn:g.tn,tp:g.tp,ende:g.ende}))};
+  window.renderAt(0);
+};
+
+const RASTER=[[290,930],[790,930],[290,1165],[790,1165],[290,1400],[790,1400]], KLEIN=[[300,775],[785,775],[300,968],[785,968],[300,1161],[785,1161]];
+window.renderAt=t=>{
+  const n=G.length,[hell,dunkel]=FARBEN[D.color];
+  // ---- Untergrund
+  const zug=t*34;E.m1.style.transform=`translate(${-zug*.35}px,${zug*.6-60}px)`;E.m2.style.transform=E.m1.style.transform;
+  const ff=raus(teil(t,T.farbe-.02,.42)),ausf=t>=T.frage-.05;
+  if(ausf){const reihe=[...E.chips.map(c=>c.f)],k=Math.floor((t-(T.frage-.05))/.27);const f=k<reihe.length?FARBEN[reihe[k]]:null;
+    E.flut.style.background=f?f[0]:NEUTRAL;E.flut.style.clipPath='none';E.m2.style.opacity=f?.06:.05;document.body.style.color=f?f[1]:ANFANG}
+  else{E.flut.style.background=hell;E.m2.style.opacity=.06;E.flut.style.clipPath=`circle(${ff*1500}px at 540px 980px)`;document.body.style.color=ff>.35?dunkel:ANFANG}
+  E.flut.style.display=ff>0?'block':'none';
+
+  let bl=t<.3?.5*Math.exp(-14*t):0;for(const g of G)if(t>=g.tp-.01)bl=.55*Math.exp(-11*(t-g.tp+.01));if(t>=T.summe)bl=.55*Math.exp(-10*(t-T.summe));E.blitz.style.opacity=bl<.01?0:bl;
+  // ---- Anfang: Titel und grosse Zahl
+  const weg0=rein(teil(t,G[0].a-.10,.26)),an0=1-ueber(teil(t,0,.34),2.2);
+  for(const[e,y]of[[E.titel,214],[E.titel2,384]]){e.style.opacity=weg0<1?1:0;e.style.transform=`translate(70px,${y-weg0*520}px)`}
+  {const puls=1+.05*an0+.03*Math.max(0,zittern(t,T.six,.5,20))+.05*Math.exp(-9*Math.max(0,t-T.farbe))*(t>T.farbe?1:0);
+   const s=puls*(1-weg0*.9);E.gross.style.opacity=weg0<1?1:0;E.gross.style.transform=`translate(${540-E.gb/2-weg0*330}px,${560-weg0*640}px) scale(${s})`;E.gross.style.transformOrigin='50% 45%'}
+
+  // ---- Budgetleiste
+  const k1=raus(teil(t,G[0].a+.02,.34)),k2=t>=T.frage-.05?1:0;E.k.style.opacity=k2?0:1;E.k.style.display=k1>0&&!k2?'block':'none';E.k.style.transform=`translateY(${(1-k1)*-420}px)`;
+  let rest=G[0].vor;for(const g of G)if(t>=g.tp)rest=g.vor-g.c*sanft(teil(t,g.tp+.02,.44));
+  const cent=Math.round(rest);E.zahl.textContent='$'+(cent/100).toFixed(2);E.links.style.transform=`translateX(${60+E.zb+22}px)`;
+  const jeStrich=G[0].vor/100;
+  for(let i=0;i<100;i++){const e=E.st[i],da=rest/jeStrich;let y=0,o=1,r=0,h=1;const g=G.find(g=>g.vor/jeStrich>i&&g.nach/jeStrich<=i);
+    if(da<=i){const wann=g.tp+.02+.44*(1-Math.max(0,(i-g.nach/jeStrich))/(g.c/jeStrich)),q=teil(t,wann,.42);y=-16*Math.sin(Math.min(1,q*2)*Math.PI)+120*q*q;r=(i%2?1:-1)*16*q;o=1-q*q;h=1-.5*q}
+    else{const welle=teil(t,G[0].a+.05+i*.0035,.2);h=raus(welle);if(t>=T.rest&&t<T.frage)h=1+.35*Math.abs(Math.sin((t-T.rest)*11))*Math.exp(-2.4*(t-T.rest))}
+    e.style.opacity=o;e.style.transform=`translateY(${y}px) rotate(${r}deg) scaleY(${h})`}
+  E.links.textContent=t>=T.rest?D.left_text:'left to spend';
+
+  // ---- Faecher
+  const f1=t>=T.frage-.05?0:1;
+  E.f.forEach((f,i)=>{const g=G[i],an=raus(teil(t,G[0].a+.04+i*.04,.3)),weg=rein(teil(t,T.summe-.08,.22));f.style.opacity=f1*(1-weg)*Math.min(1,an*2);f.style.transform=`translateY(${(1-an)*120+weg*160}px)`;
+    const im=teil(t,g.ende+.16,.08);f.si.style.opacity=.34*(1-im);f.pr.style.opacity=im;const p=ueber(teil(t,g.ende+.14,.26),3);f.pr.style.transform=`scale(${im?mix(1.5,1,p):1})`;
+    f.um.style.opacity=t>=g.a&&t<g.ende+.16?.22:.10});
+
+  // ---- Waffen
+  E.g.forEach((e,i)=>{const g=G[i],b=BREIT[g.w]||960,[rx,ry]=RASTER[i],rb=Math.min(410,b*.43);
+    let x,y,br,d,h=1,o=1,z=10+i;
+    const held=n-1;                                        // die letzte Waffe (AK) steht am Anfang vorn
+    const mitteY=g.w==='Desert Eagle'?1022:g.w==='Glock-18'?1008:g.w==='AWP'?935:955;
+    const fx=60+i*162+75,fy=1392+52;
+    if(t<g.a-.02&&t<G[0].a+.62||i===0&&t<g.a){              // Anfang
+      const sitz=[[330,1300,-12],[760,1330,6],[300,1090,-4],[770,960,5],[800,1130,-9],[540,1010,-8]][i];
+      if(i===held){x=sitz[0];y=sitz[1]+6*Math.sin(t*2.2);br=930;d=sitz[2]-7*(1-raus5(teil(t,0,.45)));h=1.5;z=30;
+        const p=raus(teil(t,T.six-.04,.36));br=mix(930,640,p);y=mix(y,900,p);d=mix(d,-6,p)}
+      else{const p=teil(t,T.six+i*.065,.30),q=ueber(p,1.5);const von=[[-600,1500],[1700,1600],[-700,900],[1750,700],[1700,1200]][i];x=mix(von[0],[300,775,290,785,545][i],q);y=mix(von[1],[1130,1145,1335,1330,1500][i]-0,q);br=[380,440,450,460,370][i];d=sitz[2]+(1-q)*40;h=mix(4,1,p);o=p>0?1:0;z=20+i}
+      const sprung=t>T.farbe?Math.exp(-7*(t-T.farbe))*Math.sin((t-T.farbe)*22):0;y-=26*sprung;d+=3*sprung*(i%2?1:-1);
+      const w=i===0?0:sanft(teil(t,G[0].a-.06+i*.02,.34));
+      x=mix(x,fx,w);y=mix(y,fy,w)-120*Math.sin(w*Math.PI)*.5;br=mix(br,124,w);d=mix(d,0,w);h=mix(h,.25,w);o*=w>=1?0:1;
+    }else if(t<g.ende){                                     // grosse Buehne
+      const p=teil(t,g.a,.36),q=ueber(p,1.25);
+      const vx=i===0?300:1500,vy=i===0?1130:mitteY+160,vb=i===0?380:b*1.12,vd=i===0?-12:16;
+      x=mix(vx,540,q);y=mix(vy,mitteY,q);br=mix(vb,b,q);d=mix(vd,-7,q);h=mix(3,1.15,raus(p));
+      const s=t-g.a;x+=-9*Math.max(0,s-.36);y+=7*Math.sin(s*2.1);d+=.8*Math.sin(s*1.7);
+      const r=t-g.tp;if(r>0){const k=Math.exp(-8.5*r);x+=54*k*Math.cos(r*17);d+=4.6*k*Math.cos(r*15);h+=.6*k}
+      if(D.joke&&D.joke.line===g.z){const w=wort(D.joke.line,D.joke.word),q=raus(teil(t,w,.4));y+=46*q;d+=5*q+1.6*Math.sin((t-w)*24)*Math.exp(-3*Math.max(0,t-w))*(t>w?1:0);br*=1-.05*q}
+      z=40;if(t<g.a)o=0;
+    }else if(t<T.summe-.02){                                // ins Fach
+      const p=teil(t,g.ende,.30),q=sanft(p);x=mix(531,fx,q);y=mix(mitteY,fy,q)-90*Math.sin(p*Math.PI);br=mix(b,124,q);d=mix(-7,0,q);h=mix(1.3,.25,q);z=p<1?39:12;
+      const st=teil(t,g.ende+.28,.2);if(st>0&&st<1)br*=1+.14*Math.sin(st*Math.PI);
+    }else{                                                  // Schlussbild
+      const a=T.summe+.02+i*.045,p=teil(t,a,.36),q=ueber(p,1.35);x=mix(fx,rx,q);y=mix(fy,ry,q);br=mix(124,rb,q);d=mix(0,i%2?4:-5,q);h=mix(.3,1,p);z=30+i;
+      y+=5*Math.sin(t*2.4+i*1.1);
+      if(t>=T.frage-.05){const w=raus5(teil(t,T.frage-.05,.42)),[kx,ky]=KLEIN[i];x=mix(x,kx,w);y=mix(y,ky+4*Math.sin(t*2.4+i*1.1),w);br*=mix(1,i===0||i===4?.72:.84,w)}
+    }
+    e.style.zIndex=z;setze(e,x,y,br,d,h,o);
+    const gz=t>=g.a&&t<g.ende?teil(t,g.tn-.05,.8):t>=T.summe?teil(t,T.summe+.5+i*.07,.6):t<G[0].a?teil(t,T.farbe+.05+i*.04,.6):0;glanz(e,gz)});
+
+  // ---- Preis hinter der Waffe und Name
+  G.forEach(g=>{const da=t>=g.a&&t<g.ende+.2,p=teil(t,g.tp-.02,.20),weg=rein(teil(t,g.ende-.02,.16));
+    g.p.style.opacity=da&&p>0&&weg<1&&t<T.summe?1:0;const s=mix(1.5,1,raus5(p))*(1+.02*zittern(t,g.tp+.05,.4,40));g.p.style.transform=`translate(${540-g.pb/2}px,${372-weg*620}px) scale(${s})`;g.p.style.transformOrigin='50% 60%';
+    const n1=raus(teil(t,g.a+.10,.22)),n2=raus5(teil(t,g.tn-.03,.30));g.n1.style.opacity=da&&weg<1?n1*(1-weg):0;g.n1.style.transform=`translateX(${(1-n1)*-60}px)`;
+    g.n2w.style.opacity=da?1-weg:0;g.n2.style.transform=`translateY(${(1-n2)*170}px)`});
+
+  // ---- Summe, Schildchen, Frage
+  const su=teil(t,T.summe+.02,.22),sw=t>=T.frage-.05;E.summe.style.opacity=su>0&&!sw?1:0;E.summe.style.transform=`translate(${540-E.sb/2}px,388px) scale(${mix(1.45,1,raus5(su))})`;E.summe.style.transformOrigin='50% 60%';
+  E.t.forEach((e,i)=>{const a=T.summe+.24+i*.05,p=teil(t,a,.24),[rx,ry]=RASTER[i];e.style.opacity=p>0&&!sw?1:0;e.style.zIndex=60;e.style.transform=`translate(${rx+92}px,${ry+44+5*Math.sin(t*2.4+i*1.1)}px) rotate(${i%2?4:-5}deg) scale(${ueber(p,2.6)})`});
+  if(E.witz){const w=wort(D.joke.line,D.joke.word),g=G[D.joke.line-1],p=teil(t,w-.02,.26),ew=E.witz;ew.style.zIndex=70;ew.style.opacity=p>0&&t<g.ende?1:0;ew.style.transform=`translate(500px,1010px) rotate(${-8+3*Math.sin((t-w)*20)*Math.exp(-4*Math.max(0,t-w))}deg) scale(${ueber(p,2.4)})`}
+  const q1=t>=T.frage-.05;E.frage.style.opacity=E.frage2.style.opacity=q1?1:0;
+  if(q1){const p=raus5(teil(t,T.frage-.05,.25));E.frage.style.transform=`translate(70px,${214}px) scale(${mix(1.12,1,p)})`;E.frage2.style.transform=`translate(70px,${392}px) scale(${mix(1.2,1,p)})`;E.frage.style.transformOrigin=E.frage2.style.transformOrigin='0 50%'}
+  E.chips.forEach((e,i)=>{const p=teil(t,T.frage+.10+i*.09,.26);e.style.zIndex=65;e.style.opacity=q1&&p>0?1:0;e.style.transform=`translate(${70+(i%2)*488}px,${1300+Math.floor(i/2)*172}px) rotate(${[-2.5,2,1.5,-2][i]}deg) scale(${ueber(p,2.2)})`});
+};
+</script></body></html>

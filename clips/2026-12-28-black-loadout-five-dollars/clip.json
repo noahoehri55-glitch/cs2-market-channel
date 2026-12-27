@@ -1,0 +1,80 @@
+{
+ "look": "loadout",
+ "color": "black",
+ "budget": 5,
+ "headline": [
+  "FULL BLACK",
+  "LOADOUT"
+ ],
+ "voice": "7QN34D2r3hCNwbOYIeK0",
+ "speed": 1.2,
+ "lines": [
+  "Five dollars. Six guns. All black.",
+  "Deagle, Meteorite: seventy cents.",
+  "USP, Led Conduit: eighty-five cents.",
+  "M4, Mud-Spec: twenty-three cents. Yes, mud.",
+  "The op is Phobos. One fifty-nine.",
+  "Glock, Ironwork: fifty-eight cents.",
+  "And the AK, Uncharted: forty-nine cents.",
+  "Four forty-four. You keep the change.",
+  "Which color next?"
+ ],
+ "cues": {
+  "guns": "six",
+  "color": "black",
+  "left": "keep"
+ },
+ "left_text": "left. Keep the change.",
+ "note": "Lowest Skinport offers, Dec 27 · Field-Tested or better",
+ "skins": [
+  {
+   "name": "Desert Eagle | Meteorite (Minimal Wear)",
+   "price": 0.7,
+   "name_word": "Meteorite",
+   "price_word": "seventy"
+  },
+  {
+   "name": "USP-S | Lead Conduit (Field-Tested)",
+   "price": 0.85,
+   "name_word": "Led",
+   "price_word": "eighty-five"
+  },
+  {
+   "name": "M4A1-S | Mud-Spec (Field-Tested)",
+   "price": 0.23,
+   "name_word": "Mud-Spec",
+   "price_word": "twenty-three"
+  },
+  {
+   "name": "AWP | Phobos (Field-Tested)",
+   "price": 1.59,
+   "name_word": "Phobos",
+   "price_word": "one"
+  },
+  {
+   "name": "Glock-18 | Ironwork (Field-Tested)",
+   "price": 0.58,
+   "name_word": "Ironwork",
+   "price_word": "fifty-eight"
+  },
+  {
+   "name": "AK-47 | Uncharted (Field-Tested)",
+   "price": 0.49,
+   "name_word": "Uncharted",
+   "price_word": "forty-nine"
+  }
+ ],
+ "next": [
+  "red",
+  "blue",
+  "purple",
+  "gold"
+ ],
+ "joke": {
+  "line": 3,
+  "word": "Yes",
+  "text": "YES, MUD"
+ },
+ "title": "Full black CS2 loadout for under $5",
+ "caption": "Six black skins for $4.44. Prices: lowest Skinport offers on Dec 27, Field-Tested or better. Which color next? #cs2 #cs2skins #counterstrike2"
+}

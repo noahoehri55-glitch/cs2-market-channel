@@ -1,8 +1,8 @@
+.venv/
+__pycache__/
 build/
 data/
+models
+pipeline/_thumb_render.html
 src/
 tts_cache/
-models
-.venv/
-pipeline/_thumb_render.html
-__pycache__/
