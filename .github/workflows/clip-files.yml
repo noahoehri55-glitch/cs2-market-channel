@@ -36,8 +36,11 @@ jobs:
           CLIP: ${{ inputs.clip }}
         run: |
           mkdir -p out
-          if [ -n "$CLIP" ]; then list="clips/$CLIP"; else list=$(git diff --name-only HEAD~1 HEAD -- 'clips/*/clip.json' | xargs -r -n1 dirname); fi
+          if [ -n "$CLIP" ]; then list="clips/$CLIP"; else list=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'clips/*/clip.json' | xargs -r -n1 dirname); fi
+          git fetch -q --depth 1 origin clip-files 2>/dev/null || true
           for c in $list; do
+            # eine Aufnahme, die noch zum Text passt, wird nicht noch einmal bezahlt
+            for f in stimme.mp3 stimme.json; do git show "FETCH_HEAD:${c#clips/}/$f" > "$c/$f" 2>/dev/null || rm -f "$c/$f"; done
             python market/bilder.py "$c"
             python market/stimme.py "$c"
             cp -r "$c" out/
