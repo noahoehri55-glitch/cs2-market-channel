@@ -13,9 +13,15 @@ import requests
 
 ZIEL = Path(sys.argv[1])
 (ZIEL / "klein").mkdir(parents=True, exist_ok=True)
-SKINS = "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json"
+LISTE = "https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/"
 s = requests.Session()
-skins = [x for x in s.get(SKINS, timeout=60).json() if x.get("image")]
+skins = [x for x in s.get(LISTE + "skins.json", timeout=60).json() if x.get("image")]
+# Gekauft wird meist Field-Tested, und das sieht oft anders aus als neu: also dieses Bild nehmen, wo es eines gibt
+gebraucht = {x["skin_id"]: x["image"] for x in s.get(LISTE + "skins_not_grouped.json", timeout=180).json()
+             if x.get("image") and (x.get("wear") or {}).get("name") == "Field-Tested" and not x.get("stattrak") and not x.get("souvenir")}
+print(len(gebraucht), "Skins mit eigenem Bild fuer Field-Tested")
+for x in skins:
+    x["image"] = gebraucht.get(x["id"], x["image"])
 
 
 def eins(x):
