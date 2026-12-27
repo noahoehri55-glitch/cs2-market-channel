@@ -1,0 +1,32 @@
+name: colours
+
+# Nur bei Bedarf: Hauptfarben aller Skins bestimmen (Branch "skin-colours").
+on:
+  push:
+    branches: [daily]
+    paths: ["market/farben.py", ".github/workflows/colours.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  colours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q requests numpy opencv-python-headless
+      - run: python market/farben.py out
+      - name: Save
+        run: |
+          cd out
+          git init -q -b skin-colours
+          git config user.name "market-bot"
+          git config user.email "market-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Skin colours $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" skin-colours
