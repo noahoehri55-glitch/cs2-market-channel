@@ -2,7 +2,6 @@
 Farb-Kombinationen gefunden werden. Schreibt farben.json (Name -> bis zu vier Farben mit Anteil) und kleine Vorschaubilder.
 Aufruf: python market/farben.py ZIELORDNER"""
 import concurrent.futures as cf
-import io
 import json
 import sys
 import time
