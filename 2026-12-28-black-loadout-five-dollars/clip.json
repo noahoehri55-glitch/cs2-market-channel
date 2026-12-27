@@ -1,0 +1,80 @@
+{
+ "look": "loadout",
+ "color": "black",
+ "budget": 5,
+ "headline": [
+  "FULL BLACK",
+  "LOADOUT"
+ ],
+ "voice": "7QN34D2r3hCNwbOYIeK0",
+ "speed": 1.2,
+ "lines": [
+  "Five dollars. Six guns. All black.",
+  "Deagle, Calligraffiti: twenty-two cents.",
+  "USP, Led Conduit: eighty-five cents.",
+  "M4, Mud-Spec: twenty-three cents. Yes, mud.",
+  "The op is Phobos. One fifty-nine.",
+  "Glock, Wraiths: thirty-four cents.",
+  "And the AK, Elite Build: one fifty-four.",
+  "Four seventy-seven. You keep the change.",
+  "Which color next?"
+ ],
+ "cues": {
+  "guns": "six",
+  "color": "black",
+  "left": "keep"
+ },
+ "left_text": "left. Keep the change.",
+ "note": "Lowest Skinport offers, Dec 27 · all Field-Tested",
+ "skins": [
+  {
+   "name": "Desert Eagle | Calligraffiti (Field-Tested)",
+   "price": 0.22,
+   "name_word": "Calligraffiti",
+   "price_word": "twenty-two"
+  },
+  {
+   "name": "USP-S | Lead Conduit (Field-Tested)",
+   "price": 0.85,
+   "name_word": "Led",
+   "price_word": "eighty-five"
+  },
+  {
+   "name": "M4A1-S | Mud-Spec (Field-Tested)",
+   "price": 0.23,
+   "name_word": "Mud-Spec",
+   "price_word": "twenty-three"
+  },
+  {
+   "name": "AWP | Phobos (Field-Tested)",
+   "price": 1.59,
+   "name_word": "Phobos",
+   "price_word": "one"
+  },
+  {
+   "name": "Glock-18 | Wraiths (Field-Tested)",
+   "price": 0.34,
+   "name_word": "Wraiths",
+   "price_word": "thirty-four"
+  },
+  {
+   "name": "AK-47 | Elite Build (Field-Tested)",
+   "price": 1.54,
+   "name_word": "Elite",
+   "price_word": "one"
+  }
+ ],
+ "next": [
+  "red",
+  "blue",
+  "purple",
+  "gold"
+ ],
+ "joke": {
+  "line": 3,
+  "word": "Yes",
+  "text": "YES, MUD"
+ },
+ "title": "Full black CS2 loadout for under $5",
+ "caption": "Six black skins for $4.77. Prices: lowest Skinport offers on Dec 27, all Field-Tested. Which color next? #cs2 #cs2skins #counterstrike2"
+}
