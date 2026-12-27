@@ -21,22 +21,16 @@ for i, name in enumerate(namen, 1):
         print("unbekannt:", name)
         fehlt += 1
         continue
-    beste = b""
-    for zusatz in ("", "/2048fx1536f", "/1024fx768f"):   # manche Bilder liegen groesser vor als die normale Ansicht
-        for versuch in range(3):
-            try:
-                r = s.get(adresse[name] + zusatz, timeout=30)
-                if r.status_code == 200:
-                    breite = int.from_bytes(r.content[16:20], "big") if r.content[:4] == b"\x89PNG" else 0
-                    print(name, zusatz or "(normal)", breite, "px breit,", len(r.content), "Bytes")
-                    if breite > (int.from_bytes(beste[16:20], "big") if beste else 0):
-                        beste = r.content
-                    break
-            except requests.RequestException as e:
-                print("noch einmal:", e)
-            time.sleep(2 * versuch + 1)
-    if beste:
-        ziel.write_bytes(beste)
+    for versuch in range(3):
+        try:
+            r = s.get(adresse[name], timeout=30)
+            if r.status_code == 200:
+                ziel.write_bytes(r.content)
+                break
+        except requests.RequestException as e:
+            print("noch einmal:", e)
+        time.sleep(2 * versuch + 1)
     else:
+        print("nicht geladen:", name)
         fehlt += 1
 sys.exit(1 if fehlt else 0)
