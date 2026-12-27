@@ -1,5 +1,7 @@
 # CS2 Market Channel
 
+Tägliche Kurzclips (Loadouts unter einem Budget): Ablauf in `ABLAUF.md`, Clips in `clips/`, Werkzeuge in `studio/` und `market/`. Der Rest dieser Seite beschreibt die ältere Datenvideo-Strecke.
+
 Daten-Videos über den CS2-Skin-Markt: ein langes Video plus Shorts pro Folge.
 
 - `episode.json`: Folge und Datenstichtag (Zahlen in Grafik und Sprechtext passen so zusammen)
