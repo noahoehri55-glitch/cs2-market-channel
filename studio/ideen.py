@@ -25,7 +25,7 @@ ZUSTAND = ["Factory New", "Minimal Wear", "Field-Tested"]
 MUSTER = re.compile(r"Doppler|Case Hardened|Fade|Crimson Web|Marble|Heat Treated|Vanilla|Souvenir", re.I)
 FAECHER = {"Desert Eagle": 0, "USP-S": 1, "Glock-18": 2, "M4A4": 3, "M4A1-S": 3, "AWP": 4, "AK-47": 5}
 BUDGETS = [1, 2, 5, 10, 20, 50, 100, 200]
-FARBTON = {"red": (346, 14), "orange": (14, 38), "gold": (38, 64), "green": (75, 168), "blue": (186, 250), "purple": (250, 292), "pink": (292, 346)}
+FARBTON = {"red": (346, 14), "orange": (14, 38), "gold": (36, 60), "green": (56, 170), "blue": (180, 250), "purple": (246, 296), "pink": (290, 350)}
 MEHR = {"black", "white"}
 
 
@@ -36,13 +36,13 @@ def anteil(farben, name):
         h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
         h *= 360
         if name == "black":
-            s += w * (v < .30 and sat < .45)
+            s += w * (v < .15 or (v < .33 and sat < .22))
         elif name == "white":
             s += w * (v > .62 and sat < .20)
         else:
             a, e = FARBTON[name]
-            if ((h >= a or h < e) if a > e else a <= h < e) and sat > .30 and v > .22:
-                s += w * min(1.0, .4 + .8 * sat)
+            if ((h >= a or h < e) if a > e else a <= h < e) and sat > .14 and v > .15:
+                s += w * min(1.0, 2.1 * sat) * min(1.0, 2.2 * v)      # blasse und dunkle Stellen zaehlen weniger
     return s
 
 
@@ -73,7 +73,7 @@ def main():
         faecher = [[] for _ in range(6)]
         for x in skins:
             a, p = anteil(farben[x["id"]], farbe), preis[x["id"]]
-            if p and a >= .16:
+            if p and a >= .09:
                 faecher[FAECHER[x["weapon"]["name"]]].append((round(a, 2), p, x))
         leer = [w for w, f in FAECHER.items() if not faecher[f]]
         if any(not f for f in faecher):

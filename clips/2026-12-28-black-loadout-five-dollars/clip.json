@@ -10,13 +10,13 @@
  "speed": 1.2,
  "lines": [
   "Five dollars. Six guns. All black.",
-  "Deagle, Meteorite: seventy cents.",
+  "Deagle, Calligraffiti: twenty-two cents.",
   "USP, Led Conduit: eighty-five cents.",
   "M4, Mud-Spec: twenty-three cents. Yes, mud.",
   "The op is Phobos. One fifty-nine.",
-  "Glock, Ironwork: fifty-eight cents.",
-  "And the AK, Uncharted: forty-nine cents.",
-  "Four forty-four. You keep the change.",
+  "Glock, Wraiths: thirty-four cents.",
+  "And the AK, Elite Build: one fifty-four.",
+  "Four seventy-seven. You keep the change.",
   "Which color next?"
  ],
  "cues": {
@@ -25,13 +25,13 @@
   "left": "keep"
  },
  "left_text": "left. Keep the change.",
- "note": "Lowest Skinport offers, Dec 27 · Field-Tested or better",
+ "note": "Lowest Skinport offers, Dec 27 · all Field-Tested",
  "skins": [
   {
-   "name": "Desert Eagle | Meteorite (Minimal Wear)",
-   "price": 0.7,
-   "name_word": "Meteorite",
-   "price_word": "seventy"
+   "name": "Desert Eagle | Calligraffiti (Field-Tested)",
+   "price": 0.22,
+   "name_word": "Calligraffiti",
+   "price_word": "twenty-two"
   },
   {
    "name": "USP-S | Lead Conduit (Field-Tested)",
@@ -52,16 +52,16 @@
    "price_word": "one"
   },
   {
-   "name": "Glock-18 | Ironwork (Field-Tested)",
-   "price": 0.58,
-   "name_word": "Ironwork",
-   "price_word": "fifty-eight"
+   "name": "Glock-18 | Wraiths (Field-Tested)",
+   "price": 0.34,
+   "name_word": "Wraiths",
+   "price_word": "thirty-four"
   },
   {
-   "name": "AK-47 | Uncharted (Field-Tested)",
-   "price": 0.49,
-   "name_word": "Uncharted",
-   "price_word": "forty-nine"
+   "name": "AK-47 | Elite Build (Field-Tested)",
+   "price": 1.54,
+   "name_word": "Elite",
+   "price_word": "one"
   }
  ],
  "next": [
@@ -76,5 +76,5 @@
   "text": "YES, MUD"
  },
  "title": "Full black CS2 loadout for under $5",
- "caption": "Six black skins for $4.44. Prices: lowest Skinport offers on Dec 27, Field-Tested or better. Which color next? #cs2 #cs2skins #counterstrike2"
+ "caption": "Six black skins for $4.77. Prices: lowest Skinport offers on Dec 27, all Field-Tested. Which color next? #cs2 #cs2skins #counterstrike2"
 }
