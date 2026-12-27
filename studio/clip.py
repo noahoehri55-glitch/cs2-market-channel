@@ -73,7 +73,7 @@ def entwurf(ideen, farbe, budget, ordner, daten):
     zeilen += [f"{gross(gesprochen(summe))}. You keep the change.", "Which color next?"]
     alle_ft = all("(Field-Tested)" in s["name"] for s in skins)
     clip = {"look": "loadout", "color": farbe, "budget": i["budget"], "headline": [f"FULL {farbe.upper()}", "LOADOUT"], "voice": STIMME, "speed": 1.2, "lines": zeilen,
-            "cues": {"guns": "six", "color": farbe, "left": "keep"}, "left_text": "left. Keep the change.", "note": f"Lowest Skinport offers, {tag(daten)[1]} · " + ("all Field-Tested" if alle_ft else "Field-Tested or better"),
+            "cues": {"guns": "six", "color": farbe, "left": "keep"}, "left_text": "left. Keep the change.", "brand": "FULL ECO", "note": f"Lowest Skinport offers, {tag(daten)[1]} · " + ("all Field-Tested" if alle_ft else "Field-Tested or better"),
             "skins": aus, "next": [f for f in ("red", "blue", "purple", "gold", "green") if f != farbe][:4]}
     ordner.mkdir(parents=True, exist_ok=True)
     (ordner / "clip.json").write_text(json.dumps(clip, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

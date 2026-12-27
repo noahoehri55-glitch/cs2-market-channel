@@ -70,19 +70,32 @@ ffmpeg -i bild.mp4 -i ton.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -mo
 Vor dem Schicken prüfen: Nichts überdeckt Preis oder Namen, nichts ragt aus dem Bild, die Summe stimmt mit dem gesprochenen Text überein,
 `ton.py` meldet mindestens 9 dB Abstand zwischen Stimme und allem anderen.
 
-## 6. Schicken und warten
+## 6. Entwurf anlegen und schicken
 
-MP4 schicken, dazu Titel und Text zum Kopieren und eine Zeile, was im Clip vorkommt. Dann auf «post», «skip» oder eine Änderung warten.
+1. vidIQ holt Videos nur über einen öffentlichen Link: MP4 in den Branch `uebergabe` pushen (Waisen-Branch, nur diese Datei),
+   `vidiq_video_upload` mit `https://raw.githubusercontent.com/noahoehri55-glitch/cs2-market-channel/uebergabe/<name>.mp4`,
+   auf `ready` warten und den Branch gleich wieder löschen. Der Link ist damit nur etwa eine Minute offen.
+2. `vidiq_social_account_list`: nur die CS2-Konten verwenden, nie die Fussball-Konten (matchdayinnumbers).
+3. Ein Entwurf für alle drei Kanäle mit `vidiq_social_post_draft_create`, Einstellungen siehe unten. Ein Entwurf ist noch nicht veröffentlicht.
+4. Noah die MP4 schicken, dazu Titel und Text und eine Zeile, was im Clip vorkommt. Kurz, er liest auf dem Handy.
+   Dazu schreiben, dass niemand den Ton angehört hat.
+
+Dann warten: «post» heisst veröffentlichen, «skip» heisst Entwurf und Clip verwerfen, alles andere ist ein Änderungswunsch.
 
 ## 7. Nach «post»
 
-1. MP4 in den Branch `fertig` legen (öffentlicher Link nötig, vidIQ holt die Datei dort ab), `vidiq_video_upload` mit dem raw-Link.
-2. `vidiq_social_account_list`: nur die CS2-Konten verwenden, nie die Fussball-Konten.
-3. `vidiq_social_post_draft_create` für YouTube, Instagram und TikTok. Sichtbarkeit, Kommentare, Musikbestätigung und KI-Kennzeichnung so, wie Noah es festgelegt hat (siehe unten); steht dort nichts, fragen.
-4. Entwurf zeigen, `vidiq_social_post_publish`, danach mit `vidiq_social_post_status` prüfen, ob alles wirklich draussen ist, und die Links schicken.
-5. Branch `clip/<name>` nach `main` übernehmen, damit der Clip in der Liste steht.
+1. Prüfen, dass die Preise höchstens zwei Tage alt sind. Sonst neu rechnen und noch einmal zeigen.
+2. `vidiq_social_post_publish` mit der Revision des gezeigten Entwurfs, danach mit `vidiq_social_post_status` nachsehen,
+   ob alles wirklich draussen ist, und die Links schicken. Schlägt etwas fehl: sagen, was, und nicht in Schleife neu versuchen.
+3. Branch `clip/<name>` nach `main` übernehmen, damit der Clip in der Liste steht.
 
-## Von Noah festgelegt
+## Einstellungen
 
-- Konten: noch offen
-- Sichtbarkeit, Kommentare, Musikbestätigung bei TikTok, KI-Kennzeichnung der Stimme: noch offen
+Kanal: **Full Eco**, Nutzername überall `fullecocs2` (vorgesehen am 27.12.2026; gilt, sobald Noah die Konten angelegt hat).
+Der Name steht klein in jedem Clip (`brand` in `clip.json`). Bild und Banner liegen in `marke/`.
+
+Wie beim Fussballkanal, bis Noah etwas anderes sagt; neue Fragen von TikTok oder YouTube beantwortet er, nicht Claude.
+
+- YouTube: öffentlich, Kategorie 20 (Gaming), nicht für Kinder. TikTok und Instagram: KI-Kennzeichnung an, weil die Stimme von einer KI ist.
+- **Noch offen:** Konten mit vidIQ verbinden, TikTok-Angaben (wer es sehen darf, Kommentare, Musikbestätigung).
+- Bereit für den Start: grünes Loadout für 95 Cent, schwarzes für 4.77 Dollar. Preise vom 27.12.2026, vor dem Posten prüfen.

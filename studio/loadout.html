@@ -89,6 +89,7 @@ window.start=async d=>{
   E.links=$(E.k,'left to spend');E.links.style.cssText+='font-size:44px;font-weight:750;font-stretch:92%;top:252px;left:0;white-space:nowrap';
   E.st=[];for(let i=0;i<100;i++){const s=$(E.k);s.style.cssText+=`left:${60+i*9.62}px;top:322px;width:6.4px;height:58px;border-radius:3px;background:${dunkel}`;E.st.push(s)}
   E.quelle=$(E.k,d.note);E.quelle.style.cssText+='left:60px;top:398px;font-size:30px;font-weight:650;font-stretch:90%;opacity:.82;white-space:nowrap';
+  if(d.brand){const m=$(E.k,d.brand);m.style.cssText+='left:0;width:1021px;text-align:right;top:394px;font-size:38px;font-weight:900;font-stretch:88%;line-height:1;white-space:nowrap'}
   // Faecher unten
   E.f=G.map((g,i)=>{const f=$(S,null,'fach');f.style.left=60+i*162+'px';f.style.top='1392px';
     f.um=$(f);f.um.style.cssText=`position:absolute;inset:0;border-radius:16px;background:${dunkel};opacity:.10`;
