@@ -1,0 +1,22 @@
+{
+ "zeit": "2027-01-02T10:38:10Z",
+ "quellen": {
+  "skinport_items": {
+   "status": 200,
+   "bytes": 15905345,
+   "typ": "application/json; charset=utf-8"
+  },
+  "skinport_sales": {
+   "status": 200,
+   "bytes": 21836907,
+   "typ": "application/json; charset=utf-8"
+  },
+  "steam_news": {
+   "status": 200,
+   "bytes": 24733,
+   "typ": "application/json; charset=UTF-8"
+  }
+ },
+ "gegenstaende": 37713,
+ "mit_verkaeufen_7_tage": 10194
+}
